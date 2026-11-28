@@ -1,4 +1,4 @@
-﻿<?xml version='1.0' encoding='UTF-8'?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>AXIS</class>
  <widget class="QMainWindow" name="AXIS">
@@ -277,8 +277,8 @@
                 <rect>
                  <x>0</x>
                  <y>0</y>
-                 <width>829</width>
-                 <height>872</height>
+                 <width>671</width>
+                 <height>541</height>
                 </rect>
                </property>
                <property name="content" stdset="0">
@@ -1051,7 +1051,7 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>1203</width>
+             <width>1284</width>
              <height>1600</height>
             </rect>
            </property>
@@ -2154,6 +2154,108 @@ border: none;</string>
              </property>
             </widget>
            </widget>
+           <widget class="QFrame" name="frameAssistant">
+            <property name="geometry">
+             <rect>
+              <x>566</x>
+              <y>673</y>
+              <width>548</width>
+              <height>260</height>
+             </rect>
+            </property>
+            <property name="styleSheet"><string notr="true">QFrame#frameAssistant {
+    background-color: #202428;
+    border: 1px solid #343A40;
+    border-radius: 8px;
+}
+QLabel { background: transparent; border: none; color: #AAB0B6; font-size: 12px; }
+QLabel#labelTitreAssistant { color: #FF1717; font-size: 16px; font-weight: bold; }
+QTextBrowser {
+    background-color: #181B1F; color: #E5E7EB;
+    border: 1px solid #343A40; border-radius: 5px; padding: 4px; font-size: 13px;
+}
+QLineEdit {
+    background-color: #181B1F; color: white;
+    border: 1px solid #343A40; border-radius: 5px; padding-left: 10px; font-size: 14px;
+}
+QLineEdit:focus { border: 1px solid #FF1717; }
+QPushButton {
+    background-color: #202428; color: white;
+    border: 1px solid #343A40; border-radius: 5px; font-size: 13px;
+}
+QPushButton:hover { background-color: #30353A; }
+QPushButton#btnEnvoyerAssistant { background-color: #FF1717; border: none; font-weight: bold; }
+QPushButton#btnEnvoyerAssistant:hover { background-color: #E31313; }
+QPushButton#btnEnvoyerAssistant:disabled { background-color: #5A2A2C; color: #B9A7A8; }</string>
+            </property>
+             <property name="frameShape"><enum>QFrame::Shape::StyledPanel</enum></property>
+             <widget class="QLabel" name="labelTitreAssistant">
+              <property name="geometry">
+               <rect>
+                <x>14</x>
+                <y>10</y>
+                <width>200</width>
+                <height>24</height>
+               </rect>
+              </property>
+              <property name="text"><string>AXIS AI Assistant</string></property>
+             </widget>
+             <widget class="QLabel" name="labelEtatAssistant">
+              <property name="geometry">
+               <rect>
+                <x>216</x>
+                <y>12</y>
+                <width>170</width>
+                <height>20</height>
+               </rect>
+              </property>
+              <property name="text"><string>Prêt</string></property>
+              <property name="alignment"><set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set></property>
+             </widget>
+             <widget class="QPushButton" name="btnNouvelleDiscussion">
+              <property name="geometry">
+               <rect>
+                <x>396</x>
+                <y>8</y>
+                <width>138</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="text"><string>Nouvelle discussion</string></property>
+             </widget>
+             <widget class="QTextBrowser" name="textAssistant">
+              <property name="geometry">
+               <rect>
+                <x>14</x>
+                <y>44</y>
+                <width>520</width>
+                <height>162</height>
+               </rect>
+              </property>
+             </widget>
+             <widget class="QLineEdit" name="editAssistant">
+              <property name="geometry">
+               <rect>
+                <x>14</x>
+                <y>214</y>
+                <width>420</width>
+                <height>34</height>
+               </rect>
+              </property>
+              <property name="placeholderText"><string>Posez votre question…</string></property>
+             </widget>
+             <widget class="QPushButton" name="btnEnvoyerAssistant">
+              <property name="geometry">
+               <rect>
+                <x>442</x>
+                <y>214</y>
+                <width>92</width>
+                <height>34</height>
+               </rect>
+              </property>
+              <property name="text"><string>Envoyer</string></property>
+             </widget>
+            </widget>
            <widget class="QLabel" name="labelTitle">
             <property name="geometry">
              <rect>
@@ -2171,47 +2273,6 @@ font-weight: bold;</string>
             <property name="text">
              <string>Gestion des interventions</string>
             </property>
-           </widget>
-           <widget class="QFrame" name="frameZonesRisque">
-            <property name="geometry">
-             <rect>
-              <x>574</x>
-              <y>673</y>
-              <width>540</width>
-              <height>260</height>
-             </rect>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">background-color: #202428;
-border: 1px solid #343A40;
-border-radius: 8px;</string>
-            </property>
-            <property name="frameShape">
-             <enum>QFrame::Shape::StyledPanel</enum>
-            </property>
-            <property name="frameShadow">
-             <enum>QFrame::Shadow::Raised</enum>
-            </property>
-            <widget class="QLabel" name="labelZonesRisque">
-             <property name="geometry">
-              <rect>
-               <x>14</x>
-               <y>12</y>
-               <width>381</width>
-               <height>24</height>
-              </rect>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">color: #D00000;
-font-size: 16px;
-font-weight: bold;
-background: transparent;
-border: none;</string>
-             </property>
-             <property name="text">
-              <string>Zones à risque détectées (historique + météo)</string>
-             </property>
-            </widget>
            </widget>
            <widget class="QFrame" name="frameCarte">
             <property name="geometry">
@@ -2865,13 +2926,877 @@ border: none;</string>
       </widget>
       <widget class="QWidget" name="PVehicule">
        <layout class="QVBoxLayout" name="layPageVehicule">
-        <property name="spacing"><number>0</number></property>
-        <property name="leftMargin"><number>0</number></property>
-        <property name="topMargin"><number>0</number></property>
-        <property name="rightMargin"><number>0</number></property>
-        <property name="bottomMargin"><number>0</number></property>
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
         <item>
-         <layout class="QHBoxLayout" name="rootLayoutVeh" stretch="0,1"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property><item><widget class="QFrame" name="sidebarVeh"><property name="minimumSize"><size><width>180</width><height>0</height></size></property><property name="maximumSize"><size><width>180</width><height>16777215</height></size></property><layout class="QVBoxLayout" name="sidebarLayoutVeh"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>10</number></property><property name="topMargin"><number>18</number></property><property name="rightMargin"><number>10</number></property><property name="bottomMargin"><number>12</number></property><item><widget class="QLabel" name="lblLogoVeh"><property name="text"><string>A.X.I&lt;span style='color:#ff0000'&gt;.&lt;/span&gt;S</string></property><property name="textFormat"><enum>Qt::RichText</enum></property><property name="styleSheet"><string>font-size:22px;font-weight:800;letter-spacing:1px;</string></property></widget></item><item><widget class="QLabel" name="lblSousTitreVeh"><property name="text"><string>RedFlame Protection</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><spacer name="spacerLogoVeh"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>18</height></size></property></spacer></item><item><widget class="QPushButton" name="btnMenuVeh"><property name="text"><string>Menu principal</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item><item><widget class="QPushButton" name="btnDeconnexionVeh"><property name="text"><string>Déconnexion</string></property><property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property></widget></item><item><spacer name="spacerUserVeh"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>10</height></size></property></spacer></item><item><widget class="QLabel" name="lblUserVeh"><property name="text"><string>Connecté : Chef de caserne</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><spacer name="spacerSidebarVeh"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item></layout></widget></item><item><widget class="QScrollArea" name="scrollAreaVeh"><property name="frameShape"><enum>QFrame::NoFrame</enum></property><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="scrollContentsVeh"><layout class="QVBoxLayout" name="contentLayoutVeh"><property name="spacing"><number>14</number></property><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>16</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>16</number></property><item><layout class="QHBoxLayout" name="topLayoutVeh"><property name="spacing"><number>10</number></property><item alignment="Qt::AlignVCenter"><widget class="QLabel" name="lblIconeVeh"><property name="text"><string>🚗</string></property><property name="styleSheet"><string>font-size: 30px; background: transparent;</string></property></widget></item><item alignment="Qt::AlignVCenter"><widget class="QLabel" name="lblTitreVeh"><property name="text"><string>Gestion des véhicules</string></property><property name="role" stdset="0"><string>pageTitle</string></property></widget></item><item><spacer name="spacerTopVeh"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item><item alignment="Qt::AlignVCenter"><widget class="QLabel" name="lblAlerteVeh"><property name="text"><string></string></property><property name="role" stdset="0"><string>alert</string></property><property name="wordWrap"><bool>true</bool></property><property name="maximumSize"><size><width>330</width><height>16777215</height></size></property></widget></item><item alignment="Qt::AlignVCenter"><widget class="QFrame" name="boxSmsVeh"><layout class="QHBoxLayout" name="smsLayoutVeh"><property name="spacing"><number>10</number></property><property name="leftMargin"><number>10</number></property><property name="topMargin"><number>6</number></property><property name="rightMargin"><number>10</number></property><property name="bottomMargin"><number>6</number></property><item><widget class="QLabel" name="lblSmsVeh"><property name="text"><string>✉  Alerte SMS</string></property></widget></item><item><widget class="QPushButton" name="btnSmsVeh"><property name="text"><string>Envoyer un SMS</string></property><property name="role" stdset="0"><string>primary</string></property></widget></item></layout></widget></item></layout></item><item><layout class="QHBoxLayout" name="midLayoutVeh" stretch="0,1"><property name="spacing"><number>14</number></property><item alignment="Qt::AlignTop"><widget class="QFrame" name="cardFormVeh"><property name="role" stdset="0"><string>card</string></property><property name="minimumSize"><size><width>290</width><height>0</height></size></property><property name="maximumSize"><size><width>290</width><height>16777215</height></size></property><layout class="QVBoxLayout" name="formLayoutVeh"><property name="spacing"><number>4</number></property><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>14</number></property><item><widget class="QLabel" name="lblFormTitreVeh"><property name="text"><string>Ajouter</string></property><property name="role" stdset="0"><string>cardTitle</string></property></widget></item><item><widget class="QLabel" name="lblPlaqueVeh"><property name="text"><string>Immatriculation</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="lePlaqueVeh"><property name="placeholderText"><string>123 TUN 4567</string></property></widget></item><item><widget class="QLabel" name="lblTypeVeh"><property name="text"><string>Type</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QComboBox" name="cbTypeVeh"></widget></item><item><widget class="QLabel" name="lblKmVeh"><property name="text"><string>Kilométrage</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="leKmVeh"><property name="placeholderText"><string>42 300</string></property></widget></item><item><widget class="QLabel" name="lblEtatVeh"><property name="text"><string>État</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QComboBox" name="cbEtatVeh"></widget></item><item><widget class="QLabel" name="lblDispoVeh"><property name="text"><string>Disponibilité</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QComboBox" name="cbDispoVeh"></widget></item><item><widget class="QLabel" name="lblDerniereVeh"><property name="text"><string>Dernière maintenance</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="leDerniereVeh"><property name="placeholderText"><string>jj/mm/aaaa</string></property></widget></item><item><widget class="QLabel" name="lblProchaineVeh"><property name="text"><string>Prochaine maintenance</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="leProchaineVeh"><property name="placeholderText"><string>jj/mm/aaaa</string></property></widget></item><item><widget class="QLabel" name="lblAssuranceVeh"><property name="text"><string>Assurance valable jusqu'au</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="leAssuranceVeh"><property name="placeholderText"><string>jj/mm/aaaa</string></property></widget></item><item><widget class="QLabel" name="lblVisiteVeh"><property name="text"><string>Prochaine visite technique</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><widget class="QLineEdit" name="leVisiteVeh"><property name="placeholderText"><string>jj/mm/aaaa</string></property></widget></item><item><spacer name="spacerFormVeh"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeType"><enum>QSizePolicy::Fixed</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>8</height></size></property></spacer></item><item><layout class="QHBoxLayout" name="btnsLayoutVeh"><item><widget class="QPushButton" name="btnSubmitVeh"><property name="text"><string>Ajouter</string></property><property name="role" stdset="0"><string>primary</string></property></widget></item><item><widget class="QPushButton" name="btnViderVeh"><property name="text"><string>Vider</string></property><property name="role" stdset="0"><string>ghost</string></property></widget></item><item><spacer name="spacerBtnsVeh"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item></layout></item></layout></widget></item><item alignment="Qt::AlignTop"><widget class="QFrame" name="cardListeVeh"><property name="role" stdset="0"><string>card</string></property><layout class="QVBoxLayout" name="listeLayoutVeh"><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>12</number></property><item><widget class="QLabel" name="lblListeTitreVeh"><property name="text"><string>Liste</string></property><property name="role" stdset="0"><string>cardTitle</string></property></widget></item><item><layout class="QHBoxLayout" name="barreLayoutVeh" stretch="1,1,0,0"><item><widget class="QLineEdit" name="leRechercheVeh"><property name="placeholderText"><string>Rechercher par ID, immatriculation ou type</string></property><property name="clearButtonEnabled"><bool>true</bool></property></widget></item><item><widget class="QComboBox" name="cbTriVeh"><item><property name="text"><string>Trier par kilométrage</string></property></item><item><property name="text"><string>Trier par ID</string></property></item><item><property name="text"><string>Trier par immatriculation</string></property></item><item><property name="text"><string>Trier par prochaine maintenance</string></property></item></widget></item><item><widget class="QPushButton" name="btnExcelVeh"><property name="text"><string>Exporter (Excel)</string></property><property name="role" stdset="0"><string>ghost</string></property></widget></item></layout></item><item><widget class="QTableWidget" name="tableVehiculesVeh"><column><property name="text"><string>ID</string></property></column><column><property name="text"><string>Immatriculation</string></property></column><column><property name="text"><string>Type</string></property></column><column><property name="text"><string>Km</string></property></column><column><property name="text"><string>État</string></property></column><column><property name="text"><string>Disponibilité</string></property></column><column><property name="text"><string>Dernière maint.</string></property></column><column><property name="text"><string>Prochaine maint.</string></property></column><column><property name="text"><string>Assurance</string></property></column><column><property name="text"><string>Visite technique</string></property></column><column><property name="text"><string>Actions</string></property></column></widget></item></layout></widget></item></layout></item><item><layout class="QHBoxLayout" name="statsLayoutVeh" stretch="1,1"><property name="spacing"><number>14</number></property><item><widget class="QFrame" name="cardEtatVeh"><property name="role" stdset="0"><string>card</string></property><layout class="QVBoxLayout" name="layoutEtatVeh"><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>14</number></property><item><widget class="QLabel" name="lblTitreEtatVeh"><property name="text"><string>Statistiques par état du véhicule</string></property><property name="role" stdset="0"><string>cardTitle</string></property></widget></item><item><widget class="QLabel" name="lblSousEtatVeh"><property name="text"><string>Répartition par état</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><layout class="QHBoxLayout" name="rowEtatVeh"><property name="spacing"><number>18</number></property><item><widget class="QLabel" name="lblDonutEtatVeh"><property name="minimumSize"><size><width>100</width><height>100</height></size></property><property name="maximumSize"><size><width>100</width><height>100</height></size></property></widget></item><item><widget class="QLabel" name="lblLegendeEtatVeh"><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item><item><spacer name="spacerEtatVeh"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item></layout></item></layout></widget></item><item><widget class="QFrame" name="cardDispoVeh"><property name="role" stdset="0"><string>card</string></property><layout class="QVBoxLayout" name="layoutDispoVeh"><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>14</number></property><item><widget class="QLabel" name="lblTitreDispoVeh"><property name="text"><string>Statistiques par disponibilité</string></property><property name="role" stdset="0"><string>cardTitle</string></property></widget></item><item><widget class="QLabel" name="lblSousDispoVeh"><property name="text"><string>Répartition par disponibilité</string></property><property name="role" stdset="0"><string>muted</string></property></widget></item><item><layout class="QHBoxLayout" name="rowDispoVeh"><property name="spacing"><number>18</number></property><item><widget class="QLabel" name="lblDonutDispoVeh"><property name="minimumSize"><size><width>100</width><height>100</height></size></property><property name="maximumSize"><size><width>100</width><height>100</height></size></property></widget></item><item><widget class="QLabel" name="lblLegendeDispoVeh"><property name="textFormat"><enum>Qt::RichText</enum></property></widget></item><item><spacer name="spacerDispoVeh"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item></layout></item></layout></widget></item></layout></item><item><spacer name="spacerContentVeh"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item></layout></widget></widget></item></layout>
+         <layout class="QHBoxLayout" name="rootLayoutVeh" stretch="0,1">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QFrame" name="sidebarVeh">
+            <property name="minimumSize">
+             <size>
+              <width>180</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>180</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <layout class="QVBoxLayout" name="sidebarLayoutVeh">
+             <property name="spacing">
+              <number>4</number>
+             </property>
+             <property name="leftMargin">
+              <number>10</number>
+             </property>
+             <property name="topMargin">
+              <number>18</number>
+             </property>
+             <property name="rightMargin">
+              <number>10</number>
+             </property>
+             <property name="bottomMargin">
+              <number>12</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="lblLogoVeh">
+               <property name="styleSheet">
+                <string>font-size:22px;font-weight:800;letter-spacing:1px;</string>
+               </property>
+               <property name="text">
+                <string>A.X.I&lt;span style='color:#ff0000'&gt;.&lt;/span&gt;S</string>
+               </property>
+               <property name="textFormat">
+                <enum>Qt::TextFormat::RichText</enum>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="lblSousTitreVeh">
+               <property name="text">
+                <string>RedFlame Protection</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>muted</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="spacerLogoVeh">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Policy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>18</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnMenuVeh">
+               <property name="cursor">
+                <cursorShape>PointingHandCursor</cursorShape>
+               </property>
+               <property name="text">
+                <string>Menu principal</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnDeconnexionVeh">
+               <property name="cursor">
+                <cursorShape>PointingHandCursor</cursorShape>
+               </property>
+               <property name="text">
+                <string>Déconnexion</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="spacerUserVeh">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeType">
+                <enum>QSizePolicy::Policy::Fixed</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>10</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QLabel" name="lblUserVeh">
+               <property name="text">
+                <string>Connecté : Chef de caserne</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>muted</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="spacerSidebarVeh">
+               <property name="orientation">
+                <enum>Qt::Orientation::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>40</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QScrollArea" name="scrollAreaVeh">
+            <property name="frameShape">
+             <enum>QFrame::Shape::NoFrame</enum>
+            </property>
+            <property name="widgetResizable">
+             <bool>true</bool>
+            </property>
+            <widget class="QWidget" name="scrollContentsVeh">
+             <property name="geometry">
+              <rect>
+               <x>0</x>
+               <y>0</y>
+               <width>704</width>
+               <height>808</height>
+              </rect>
+             </property>
+             <layout class="QVBoxLayout" name="contentLayoutVeh">
+              <property name="spacing">
+               <number>14</number>
+              </property>
+              <property name="leftMargin">
+               <number>16</number>
+              </property>
+              <property name="topMargin">
+               <number>16</number>
+              </property>
+              <property name="rightMargin">
+               <number>16</number>
+              </property>
+              <property name="bottomMargin">
+               <number>16</number>
+              </property>
+              <item>
+               <layout class="QHBoxLayout" name="topLayoutVeh">
+                <property name="spacing">
+                 <number>10</number>
+                </property>
+                <item alignment="Qt::AlignmentFlag::AlignVCenter">
+                 <widget class="QLabel" name="lblIconeVeh">
+                  <property name="styleSheet">
+                   <string>font-size: 30px; background: transparent;</string>
+                  </property>
+                  <property name="text">
+                   <string>🚗</string>
+                  </property>
+                 </widget>
+                </item>
+                <item alignment="Qt::AlignmentFlag::AlignVCenter">
+                 <widget class="QLabel" name="lblTitreVeh">
+                  <property name="text">
+                   <string>Gestion des véhicules</string>
+                  </property>
+                  <property name="role" stdset="0">
+                   <string>pageTitle</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="spacerTopVeh">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>40</width>
+                    <height>20</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item alignment="Qt::AlignmentFlag::AlignVCenter">
+                 <widget class="QLabel" name="lblAlerteVeh">
+                  <property name="maximumSize">
+                   <size>
+                    <width>330</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                  <property name="role" stdset="0">
+                   <string>alert</string>
+                  </property>
+                 </widget>
+                </item>
+                <item alignment="Qt::AlignmentFlag::AlignVCenter">
+                 <widget class="QFrame" name="boxSmsVeh">
+                  <layout class="QHBoxLayout" name="smsLayoutVeh">
+                   <property name="spacing">
+                    <number>10</number>
+                   </property>
+                   <property name="leftMargin">
+                    <number>10</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>6</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>10</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>6</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="lblSmsVeh">
+                     <property name="text">
+                      <string>✉  Alerte SMS</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="btnSmsVeh">
+                     <property name="text">
+                      <string>Envoyer un SMS</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>primary</string>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="midLayoutVeh" stretch="0,1">
+                <property name="spacing">
+                 <number>14</number>
+                </property>
+                <item alignment="Qt::AlignmentFlag::AlignTop">
+                 <widget class="QFrame" name="cardFormVeh">
+                  <property name="minimumSize">
+                   <size>
+                    <width>290</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>290</width>
+                    <height>16777215</height>
+                   </size>
+                  </property>
+                  <property name="role" stdset="0">
+                   <string>card</string>
+                  </property>
+                  <layout class="QVBoxLayout" name="formLayoutVeh">
+                   <property name="spacing">
+                    <number>4</number>
+                   </property>
+                   <property name="leftMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>12</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>14</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="lblFormTitreVeh">
+                     <property name="text">
+                      <string>Ajouter</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>cardTitle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblPlaqueVeh">
+                     <property name="text">
+                      <string>Immatriculation</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="lePlaqueVeh">
+                     <property name="placeholderText">
+                      <string>123 TUN 4567</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblTypeVeh">
+                     <property name="text">
+                      <string>Type</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cbTypeVeh"/>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblKmVeh">
+                     <property name="text">
+                      <string>Kilométrage</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="leKmVeh">
+                     <property name="placeholderText">
+                      <string>42 300</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblEtatVeh">
+                     <property name="text">
+                      <string>État</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cbEtatVeh"/>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblDispoVeh">
+                     <property name="text">
+                      <string>Disponibilité</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="cbDispoVeh"/>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblDerniereVeh">
+                     <property name="text">
+                      <string>Dernière maintenance</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="leDerniereVeh">
+                     <property name="placeholderText">
+                      <string>jj/mm/aaaa</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblProchaineVeh">
+                     <property name="text">
+                      <string>Prochaine maintenance</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="leProchaineVeh">
+                     <property name="placeholderText">
+                      <string>jj/mm/aaaa</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblAssuranceVeh">
+                     <property name="text">
+                      <string>Assurance valable jusqu'au</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="leAssuranceVeh">
+                     <property name="placeholderText">
+                      <string>jj/mm/aaaa</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblVisiteVeh">
+                     <property name="text">
+                      <string>Prochaine visite technique</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLineEdit" name="leVisiteVeh">
+                     <property name="placeholderText">
+                      <string>jj/mm/aaaa</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <spacer name="spacerFormVeh">
+                     <property name="orientation">
+                      <enum>Qt::Orientation::Vertical</enum>
+                     </property>
+                     <property name="sizeType">
+                      <enum>QSizePolicy::Policy::Fixed</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>20</width>
+                       <height>8</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="btnsLayoutVeh">
+                     <item>
+                      <widget class="QPushButton" name="btnSubmitVeh">
+                       <property name="text">
+                        <string>Ajouter</string>
+                       </property>
+                       <property name="role" stdset="0">
+                        <string>primary</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QPushButton" name="btnViderVeh">
+                       <property name="text">
+                        <string>Vider</string>
+                       </property>
+                       <property name="role" stdset="0">
+                        <string>ghost</string>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <spacer name="spacerBtnsVeh">
+                       <property name="orientation">
+                        <enum>Qt::Orientation::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item alignment="Qt::AlignmentFlag::AlignTop">
+                 <widget class="QFrame" name="cardListeVeh">
+                  <property name="role" stdset="0">
+                   <string>card</string>
+                  </property>
+                  <layout class="QVBoxLayout" name="listeLayoutVeh">
+                   <property name="leftMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>12</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>12</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="lblListeTitreVeh">
+                     <property name="text">
+                      <string>Liste</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>cardTitle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="barreLayoutVeh" stretch="1,1,0">
+                     <item>
+                      <widget class="QLineEdit" name="leRechercheVeh">
+                       <property name="placeholderText">
+                        <string>Rechercher par ID, immatriculation ou type</string>
+                       </property>
+                       <property name="clearButtonEnabled">
+                        <bool>true</bool>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QComboBox" name="cbTriVeh">
+                       <item>
+                        <property name="text">
+                         <string>Trier par kilométrage</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Trier par ID</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Trier par immatriculation</string>
+                        </property>
+                       </item>
+                       <item>
+                        <property name="text">
+                         <string>Trier par prochaine maintenance</string>
+                        </property>
+                       </item>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QPushButton" name="btnExcelVeh">
+                       <property name="text">
+                        <string>Exporter (Excel)</string>
+                       </property>
+                       <property name="role" stdset="0">
+                        <string>ghost</string>
+                       </property>
+                      </widget>
+                     </item>
+                    </layout>
+                   </item>
+                   <item>
+                    <widget class="QTableWidget" name="tableVehiculesVeh">
+                     <column>
+                      <property name="text">
+                       <string>ID</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Immatriculation</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Type</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Km</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>État</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Disponibilité</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Dernière maint.</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Prochaine maint.</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Assurance</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Visite technique</string>
+                      </property>
+                     </column>
+                     <column>
+                      <property name="text">
+                       <string>Actions</string>
+                      </property>
+                     </column>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="statsLayoutVeh" stretch="1,1">
+                <property name="spacing">
+                 <number>14</number>
+                </property>
+                <item>
+                 <widget class="QFrame" name="cardEtatVeh">
+                  <property name="role" stdset="0">
+                   <string>card</string>
+                  </property>
+                  <layout class="QVBoxLayout" name="layoutEtatVeh">
+                   <property name="leftMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>12</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>14</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="lblTitreEtatVeh">
+                     <property name="text">
+                      <string>Statistiques par état du véhicule</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>cardTitle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblSousEtatVeh">
+                     <property name="text">
+                      <string>Répartition par état</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="rowEtatVeh">
+                     <property name="spacing">
+                      <number>18</number>
+                     </property>
+                     <item>
+                      <widget class="QLabel" name="lblDonutEtatVeh">
+                       <property name="minimumSize">
+                        <size>
+                         <width>100</width>
+                         <height>100</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>100</width>
+                         <height>100</height>
+                        </size>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="lblLegendeEtatVeh">
+                       <property name="textFormat">
+                        <enum>Qt::TextFormat::RichText</enum>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <spacer name="spacerEtatVeh">
+                       <property name="orientation">
+                        <enum>Qt::Orientation::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QFrame" name="cardDispoVeh">
+                  <property name="role" stdset="0">
+                   <string>card</string>
+                  </property>
+                  <layout class="QVBoxLayout" name="layoutDispoVeh">
+                   <property name="leftMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="topMargin">
+                    <number>12</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>14</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>14</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="lblTitreDispoVeh">
+                     <property name="text">
+                      <string>Statistiques par disponibilité</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>cardTitle</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="lblSousDispoVeh">
+                     <property name="text">
+                      <string>Répartition par disponibilité</string>
+                     </property>
+                     <property name="role" stdset="0">
+                      <string>muted</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <layout class="QHBoxLayout" name="rowDispoVeh">
+                     <property name="spacing">
+                      <number>18</number>
+                     </property>
+                     <item>
+                      <widget class="QLabel" name="lblDonutDispoVeh">
+                       <property name="minimumSize">
+                        <size>
+                         <width>100</width>
+                         <height>100</height>
+                        </size>
+                       </property>
+                       <property name="maximumSize">
+                        <size>
+                         <width>100</width>
+                         <height>100</height>
+                        </size>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <widget class="QLabel" name="lblLegendeDispoVeh">
+                       <property name="textFormat">
+                        <enum>Qt::TextFormat::RichText</enum>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
+                      <spacer name="spacerDispoVeh">
+                       <property name="orientation">
+                        <enum>Qt::Orientation::Horizontal</enum>
+                       </property>
+                       <property name="sizeHint" stdset="0">
+                        <size>
+                         <width>40</width>
+                         <height>20</height>
+                        </size>
+                       </property>
+                      </spacer>
+                     </item>
+                    </layout>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <spacer name="spacerContentVeh">
+                <property name="orientation">
+                 <enum>Qt::Orientation::Vertical</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </widget>
+           </widget>
+          </item>
+         </layout>
         </item>
        </layout>
       </widget>
@@ -2885,20 +3810,20 @@ QScrollArea &gt; QWidget &gt; QWidget { background: #17191c; }
 #logo { font-size: 22px; font-weight: 800; color: #ffffff; }
 #logoSub { color: #9aa0a6; font-size: 11px; }
 #sidebarFooter { color: #9aa0a6; font-size: 11px; border-top: 1px solid #33373d; padding-top: 10px; }
-QPushButton[nav="true"] { background: transparent; border: none; border-radius: 6px; text-align: left;
+QPushButton[nav=&quot;true&quot;] { background: transparent; border: none; border-radius: 6px; text-align: left;
                   padding: 10px 10px; color: #d0d3d6; font-size: 13px; }
-QPushButton[nav="true"]:hover { background: #2a2e34; }
-QPushButton[nav="true"]:checked { background: #ff0000; color: #ffffff; font-weight: 600; }
+QPushButton[nav=&quot;true&quot;]:hover { background: #2a2e34; }
+QPushButton[nav=&quot;true&quot;]:checked { background: #ff0000; color: #ffffff; font-weight: 600; }
 
 #pageTitleMat { font-size: 20px; font-weight: 700; color: #ffffff; }
-QLabel[placeholder="true"] { color: #9aa0a6; font-size: 15px; }
+QLabel[placeholder=&quot;true&quot;] { color: #9aa0a6; font-size: 15px; }
 #bannerMat { background: #fbe9d0; color: #8a5a14; border: 1px solid #e0b36a;
                border-radius: 3px; padding: 6px 12px; font-size: 12px; }
 
-QFrame[card="true"] { background: #1c1f23; border: 1px solid #2b2f35; border-radius: 10px; }
-QLabel[cardTitle="true"] { color: #d40000; font-weight: 700; font-size: 14px; }
-QLabel[fieldLabel="true"] { color: #8d939a; font-size: 11px; }
-QLabel[muted="true"] { color: #aeb3b9; font-size: 12px; }
+QFrame[card=&quot;true&quot;] { background: #1c1f23; border: 1px solid #2b2f35; border-radius: 10px; }
+QLabel[cardTitle=&quot;true&quot;] { color: #d40000; font-weight: 700; font-size: 14px; }
+QLabel[fieldLabel=&quot;true&quot;] { color: #8d939a; font-size: 11px; }
+QLabel[muted=&quot;true&quot;] { color: #aeb3b9; font-size: 12px; }
 
 QLineEdit, QComboBox { background: #14161a; border: 1px solid #2b2f35; border-radius: 6px;
                        padding: 6px 9px; color: #e6e6e6; min-height: 18px; }
@@ -2957,8 +3882,8 @@ QMessageBox { background: #1c1f23; }</string>
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>1000</width>
-             <height>1213</height>
+             <width>900</width>
+             <height>991</height>
             </rect>
            </property>
            <property name="minimumSize">
@@ -3671,7 +4596,6 @@ d'acquisition</string>
               </item>
              </layout>
             </item>
-            
             <item>
              <spacer name="rootSpacerMat">
               <property name="orientation">
@@ -3698,10 +4622,10 @@ QScrollArea { border: none; background: #17191c; }
 QScrollArea &gt; QWidget &gt; QWidget { background: #17191c; }
 
 #pageTitleGrd { font-size: 20px; font-weight: 700; color: #ffffff; }
-QFrame[card="true"] { background: #1c1f23; border: 1px solid #2b2f35; border-radius: 10px; }
-QLabel[cardTitle="true"] { color: #d40000; font-weight: 700; font-size: 14px; }
-QLabel[fieldLabel="true"] { color: #8d939a; font-size: 11px; }
-QLabel[muted="true"] { color: #aeb3b9; font-size: 12px; }
+QFrame[card=&quot;true&quot;] { background: #1c1f23; border: 1px solid #2b2f35; border-radius: 10px; }
+QLabel[cardTitle=&quot;true&quot;] { color: #d40000; font-weight: 700; font-size: 14px; }
+QLabel[fieldLabel=&quot;true&quot;] { color: #8d939a; font-size: 11px; }
+QLabel[muted=&quot;true&quot;] { color: #aeb3b9; font-size: 12px; }
 
 QLineEdit, QComboBox, QDateEdit, QSpinBox { background: #14161a; border: 1px solid #2b2f35; border-radius: 6px;
                        padding: 6px 9px; color: #e6e6e6; min-height: 18px; }
@@ -3760,8 +4684,8 @@ QToolButton:hover { background: #2a2e34; }
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>1000</width>
-             <height>1200</height>
+             <width>900</width>
+             <height>717</height>
             </rect>
            </property>
            <property name="minimumSize">
@@ -3810,11 +4734,11 @@ QToolButton:hover { background: #2a2e34; }
               </item>
               <item>
                <widget class="QPushButton" name="btnExportPdfGrd">
-                <property name="text">
-                 <string>📄 Exporter planning PDF</string>
-                </property>
                 <property name="cursor">
                  <cursorShape>PointingHandCursor</cursorShape>
+                </property>
+                <property name="text">
+                 <string>📄 Exporter planning PDF</string>
                 </property>
                </widget>
               </item>
@@ -3900,11 +4824,11 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QDateEdit" name="deDateGrd">
-                   <property name="calendarPopup">
-                    <bool>true</bool>
-                   </property>
                    <property name="displayFormat">
                     <string>dd/MM/yyyy</string>
+                   </property>
+                   <property name="calendarPopup">
+                    <bool>true</bool>
                    </property>
                   </widget>
                  </item>
@@ -4031,21 +4955,21 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QPushButton" name="btnAddGrd">
-                   <property name="text">
-                    <string>Enregistrer</string>
-                   </property>
                    <property name="cursor">
                     <cursorShape>PointingHandCursor</cursorShape>
+                   </property>
+                   <property name="text">
+                    <string>Enregistrer</string>
                    </property>
                   </widget>
                  </item>
                  <item>
                   <widget class="QPushButton" name="btnClearGrd">
-                   <property name="text">
-                    <string>Vider</string>
-                   </property>
                    <property name="cursor">
                     <cursorShape>PointingHandCursor</cursorShape>
+                   </property>
+                   <property name="text">
+                    <string>Vider</string>
                    </property>
                   </widget>
                  </item>
@@ -4077,7 +5001,7 @@ QToolButton:hover { background: #2a2e34; }
                     <property name="minimumSize">
                      <size>
                       <width>120</width>
-                      <height>0</height>
+                      <height>32</height>
                      </size>
                     </property>
                     <item>
@@ -4102,7 +5026,7 @@ QToolButton:hover { background: #2a2e34; }
                     <property name="minimumSize">
                      <size>
                       <width>130</width>
-                      <height>0</height>
+                      <height>32</height>
                      </size>
                     </property>
                     <item>
@@ -4137,7 +5061,7 @@ QToolButton:hover { background: #2a2e34; }
                     <property name="minimumSize">
                      <size>
                       <width>140</width>
-                      <height>0</height>
+                      <height>32</height>
                      </size>
                     </property>
                     <item>
@@ -4166,14 +5090,14 @@ QToolButton:hover { background: #2a2e34; }
                 </item>
                 <item>
                  <widget class="QTableWidget" name="tableGrd">
-                  <property name="showGrid">
-                   <bool>false</bool>
-                  </property>
                   <property name="selectionMode">
                    <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
                   </property>
                   <property name="selectionBehavior">
                    <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+                  </property>
+                  <property name="showGrid">
+                   <bool>false</bool>
                   </property>
                   <column>
                    <property name="text">
@@ -4239,11 +5163,11 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QLabel" name="lblStatTotalGrd">
-                   <property name="text">
-                    <string>0</string>
-                   </property>
                    <property name="styleSheet">
                     <string notr="true">font-size: 22px; font-weight: bold; color: #ffffff;</string>
+                   </property>
+                   <property name="text">
+                    <string>0</string>
                    </property>
                   </widget>
                  </item>
@@ -4268,11 +5192,11 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QLabel" name="lblStatJourGrd">
-                   <property name="text">
-                    <string>0</string>
-                   </property>
                    <property name="styleSheet">
                     <string notr="true">font-size: 22px; font-weight: bold; color: #eab308;</string>
+                   </property>
+                   <property name="text">
+                    <string>0</string>
                    </property>
                   </widget>
                  </item>
@@ -4297,11 +5221,11 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QLabel" name="lblStatNuitGrd">
-                   <property name="text">
-                    <string>0</string>
-                   </property>
                    <property name="styleSheet">
                     <string notr="true">font-size: 22px; font-weight: bold; color: #38bdf8;</string>
+                   </property>
+                   <property name="text">
+                    <string>0</string>
                    </property>
                   </widget>
                  </item>
@@ -4326,11 +5250,11 @@ QToolButton:hover { background: #2a2e34; }
                  </item>
                  <item>
                   <widget class="QLabel" name="lblStatEffectifGrd">
-                   <property name="text">
-                    <string>0</string>
-                   </property>
                    <property name="styleSheet">
                     <string notr="true">font-size: 22px; font-weight: bold; color: #22c55e;</string>
+                   </property>
+                   <property name="text">
+                    <string>0</string>
                    </property>
                   </widget>
                  </item>

@@ -108,30 +108,27 @@ public:
     };
     static StatsGravite statistiques(const QVector<Intervention> &liste);
 
-    // 5 - Détection automatique des zones à risque (historique des interventions + conditions météo)
-    struct Meteo {
-        bool disponible = false;
-        double temperatureC = 0.0;
-        double ventKmh = 0.0;
-        double pluieMm = 0.0;
-        QString resume;                                  // ex. « 34 °C, vent 28 km/h, sans pluie »
-    };
-    struct ZoneRisque {
-        double lat = 0.0, lon = 0.0;                     // centre de la zone
-        QString nom;                                     // lieu le plus fréquent de la zone
-        int nbInterventions = 0;
-        int nbGraves = 0;                                // gravité « Élevée »
-        double score = 0.0;
-        QString niveau;                                  // Grav::Elevee / Moyenne / Faible = niveau de risque
-        QString facteurs;                                // ex. « 4 interventions, 2 graves · chaleur + vent »
-    };
-    static Meteo lireMeteoJson(const QByteArray &json);  // réponse de l'API Open-Meteo (current=...)
-    static QVector<ZoneRisque> detecterZonesRisque(const QVector<Intervention> &liste, const Meteo &meteo,
-                                                   int maxZones = 5, double rayonM = 1500.0);
-
     // 6 - Distance (à vol d'oiseau, formule de haversine) en kilomètres
     static double distanceKm(double lat1, double lon1, double lat2, double lon2);
     double distanceDepuisCaserneKm() const { return distanceKm(Caserne::Lat, Caserne::Lon, lat, lon); }
+
+    // ======================================================================================
+    // Analyse pour AXIS AI Assistant (lecture seule : calculs sur la liste lue par lister())
+    // ======================================================================================
+
+    // Intervention à traiter en priorité, avec une explication lisible.
+    struct Priorite {
+        int id = 0;         // ID_INTERVENTION
+        int score = 0;      // plus le score est élevé, plus c'est urgent
+        QString raison;     // ex. « gravité élevée, en cours depuis 3 h »
+    };
+    // Classe les interventions « En cours » selon leur gravité puis leur ancienneté.
+    static QVector<Priorite> prioriser(const QVector<Intervention> &liste, int maximum = 5,
+                                       const QDateTime &maintenant = QDateTime::currentDateTime());
+
+    // Résumé texte des données (totaux, gravités, états, types, lieux, durées, priorités)
+    // transmis à l'IA comme contexte.
+    static QString resumeDonnees(const QVector<Intervention> &liste);
 };
 
 // =============================================================================================
@@ -144,7 +141,6 @@ class QPushButton;
 // Vraie carte interactive (tuiles OpenStreetMap : noms des rues, des quartiers et des lieux) :
 //  - glisser pour déplacer, molette / boutons +/- pour zoomer, double-clic pour zoomer ;
 //  - marqueurs colorés selon la gravité des interventions + marqueur de la caserne ;
-//  - zones à risque dessinées en cercles translucides ;
 //  - clic sur une intervention : distance et itinéraire routier le plus rapide depuis la caserne (service OSRM),
 //    avec repli sur la distance à vol d'oiseau si le service n'est pas joignable.
 // Nécessite seulement le module Qt « network » (déjà présent dans AXIS.pro). Pas de QtWebEngine.
@@ -160,18 +156,10 @@ public:
         QString lieu;                      // ex. « Avenue Habib Bourguiba »
         QColor couleur;
     };
-    struct Zone {
-        double lat = 0.0, lon = 0.0;
-        double rayonM = 0.0;
-        QColor couleur;
-        QString nom;
-    };
-
     explicit CarteWidget(QWidget *parent = nullptr);
 
     void setCaserne(double lat, double lon, const QString &nom);
     void setMarqueurs(const QVector<Marqueur> &marqueurs);
-    void setZones(const QVector<Zone> &zones);
     void selectionner(int id);             // 0 : aucune sélection ; sinon centre la carte et calcule l'itinéraire
     int selection() const { return m_selection; }
     void ajusterVue();                     // cadre la caserne et toutes les interventions
@@ -213,7 +201,6 @@ private:
     int m_zoom = 12;
 
     QVector<Marqueur> m_marqueurs;
-    QVector<Zone> m_zones;
     double m_casLat = 36.8065, m_casLon = 10.1815;
     QString m_casNom;
     int m_selection = 0;
@@ -237,6 +224,45 @@ private:
     QPushButton *m_btnPlus = nullptr;
     QPushButton *m_btnMoins = nullptr;
     QPushButton *m_btnCadrer = nullptr;
+};
+
+// =============================================================================================
+// AXIS AI Assistant : logique du chatbot (aucun widget ici, l'affichage est géré par la classe AXIS)
+// =============================================================================================
+// - API Google Gemini, requêtes asynchrones (l'interface ne se fige pas) ;
+// - clé lue dans la variable d'environnement AXIS_AI_API_KEY (jamais écrite dans le code) ;
+// - Oracle en lecture seule : les données viennent uniquement de Intervention::lister() ;
+//   l'IA ne reçoit qu'un résumé texte et n'exécute aucun SQL.
+class AssistantAxis : public QObject
+{
+    Q_OBJECT
+public:
+    explicit AssistantAxis(QObject *parent = nullptr);
+
+    static bool cleDisponible();                   // la variable AXIS_AI_API_KEY est-elle définie ?
+    bool occupe() const { return !m_reponse.isNull(); }
+
+    void demander(const QString &question);        // envoie la question ; la réponse arrive par signal
+    void annuler();                                // abandonne la requête en cours
+    void effacerHistorique();                      // démarre une nouvelle conversation
+
+signals:
+    void reponseRecue(const QString &texte);
+    void erreurSurvenue(const QString &message);
+    void occupationChangee(bool occupe);           // pour désactiver le bouton « Envoyer »
+
+private:
+    struct Echange {
+        QString question;
+        QString reponse;
+    };
+
+    QByteArray construireRequete(const QString &question, const QString &donnees) const;   // corps JSON
+    void traiterReponse(QNetworkReply *reponse, const QString &question);
+
+    QNetworkAccessManager *m_reseau = nullptr;
+    QPointer<QNetworkReply> m_reponse;             // requête en cours (nul = libre)
+    QVector<Echange> m_historique;                 // derniers échanges, pour les questions de suivi
 };
 
 #endif // INTERVENTION_H

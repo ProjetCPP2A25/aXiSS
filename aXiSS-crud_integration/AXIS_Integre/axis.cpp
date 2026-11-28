@@ -35,8 +35,8 @@ enum Col { ColId, ColType, ColLieu, ColGravite, ColGps, ColReception, ColFin, Co
 
 const char *const kFormatDate = "dd/MM/yyyy HH:mm";
 const int kInterventionsParPage = 9;              // lignes visibles dans le tableau (pagination)
-const int kBaseBarres = 185;                      // ligne de base et hauteur maximale des barres de statistiques
-const int kHauteurMaxBarre = 140;
+const int kBaseBarres = 205;                      // ligne de base et hauteur maximale des barres de statistiques
+const int kHauteurMaxBarre = 105;     // laisse la place au titre et au sous-titre
 
 QColor couleurMarqueur(const QString &gravite)    // même code couleur que la légende de la carte
 {
@@ -146,7 +146,7 @@ static QString csvField(const QString &s)
 static const char *SMTP_HOST     = "smtp.gmail.com";
 static const quint16 SMTP_PORT   = 465;                       // SSL direct
 static const char *SMTP_USER     = "rebhia001@gmail.com";     // compte expéditeur
-static const char *SMTP_PASSWORD = "hkoszkgrwoyfepev";
+static const char *SMTP_PASSWORD = "VOTRE_MOT_DE_PASSE_APPLICATION";
 static const char *ALERT_TO      = "rebhia001@gmail.com";     // destinataire des alertes
 
 // SMTP-BEGIN
@@ -464,7 +464,7 @@ void AXIS::supprimerEmploye(const QString &id)
 // MODULE INTERVENTIONS
 // ==========================================
 // Présentation du tableau / du formulaire et connexions des widgets de la page PInterv (axis.ui).
-// Recherche GPS, tri, pagination, export Excel, statistiques, zones à risque et carte : voir « Fonctionnalités avancées ».
+// Recherche GPS, tri, pagination, export Excel, statistiques et carte : voir « Fonctionnalités avancées ».
 void AXIS::initialiserModuleInterventions()
 {
     // ----- Tableau -----
@@ -516,6 +516,7 @@ void AXIS::initialiserModuleInterventions()
     connect(ui->btnDeconnexion, &QPushButton::clicked, this, &QWidget::close);
 
     initialiserFonctionsAvanceesInterventions();
+    initialiserAssistantIA();
     viderFormulaireIntervention();
 }
 
@@ -754,7 +755,7 @@ void AXIS::supprimerIntervention(int id)
 
 // ------------------------------------------------------------ Liste
 // Relit la table Oracle puis rafraîchit tout ce qui en dépend : tableau (recherche, tri, pagination), statistiques,
-// carte et zones à risque.
+// et carte.
 void AXIS::rafraichirListeInterventions()
 {
     QString erreur;
@@ -771,8 +772,6 @@ void AXIS::rafraichirListeInterventions()
     appliquerFiltreInterventions();
     majStatistiquesInterventions();
     majCarteInterventions();
-    majZonesRisqueInterventions();
-    chargerMeteoInterventions();
 }
 
 // Recherche (coordonnées GPS) + tri + pagination, à partir de la liste lue dans la base.
@@ -890,14 +889,6 @@ void AXIS::initialiserFonctionsAvanceesInterventions()
     // ----- Export Excel -----
     connect(ui->btnExporterInterventions, &QPushButton::clicked, this, &AXIS::exporterInterventionsExcel);
 
-    // ----- Zones à risque : zone de texte dans le cadre existant -----
-    labelZonesContenu_ = new QLabel(ui->frameZonesRisque);
-    labelZonesContenu_->setGeometry(14, 42, ui->frameZonesRisque->width() - 28, ui->frameZonesRisque->height() - 52);
-    labelZonesContenu_->setTextFormat(Qt::RichText);
-    labelZonesContenu_->setWordWrap(true);
-    labelZonesContenu_->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    labelZonesContenu_->setStyleSheet(QStringLiteral("color: #E5E7EB; font-size: 13px; background: transparent; border: none;"));
-
     // ----- Carte : remplace la grille factice du cadre « frameMap » par une vraie carte OpenStreetMap -----
     const QList<QFrame *> grille = ui->frameMap->findChildren<QFrame *>(QRegularExpression(QStringLiteral("^line[HV]\\d+$")));
     for (QFrame *f : grille)
@@ -921,7 +912,6 @@ void AXIS::initialiserFonctionsAvanceesInterventions()
         }
     });
 
-    meteoReseau_ = new QNetworkAccessManager(this);
 }
 
 void AXIS::selectionnerInterventionSurCarte(int id)
@@ -986,6 +976,86 @@ void AXIS::majStatistiquesInterventions()
     maj(ui->barElevee, ui->labelCountElevee, s.elevee);
     maj(ui->barMoyenne, ui->labelCountMoyenne, s.moyenne);
     maj(ui->barFaible, ui->labelCountFaible, s.faible);
+
+    // La ligne de base et les libellés suivent le bas des barres
+    ui->lineStats->move(ui->lineStats->x(), kBaseBarres);
+    for (QLabel *libelle : {ui->labelElevee, ui->labelMoyenne, ui->labelFaible})
+        libelle->move(libelle->x(), kBaseBarres + 7);
+}
+
+// ----- AXIS AI Assistant : affichage (widgets de la page PInterv, logique dans AssistantAxis) -----
+void AXIS::initialiserAssistantIA()
+{
+    assistant_ = new AssistantAxis(this);
+
+    // En-tête du panneau : bouton élargi, sans marge intérieure pour que le texte reste entier
+    ui->labelEtatAssistant->setGeometry(216, 12, 148, 20);
+    ui->btnNouvelleDiscussion->setGeometry(372, 8, 162, 30);
+    ui->btnNouvelleDiscussion->setStyleSheet(
+        QStringLiteral("QPushButton { padding: 0px; min-width: 0px; min-height: 0px; }"));
+    ui->textAssistant->setOpenLinks(false);
+    ui->editAssistant->setPlaceholderText(QStringLiteral("Posez votre question…"));
+    ui->editAssistant->setMaxLength(2000);
+    ui->btnEnvoyerAssistant->setAutoDefault(false);
+    ui->btnNouvelleDiscussion->setAutoDefault(false);
+
+    connect(ui->btnEnvoyerAssistant, &QPushButton::clicked, this, &AXIS::envoyerQuestionAssistant);
+    connect(ui->editAssistant, &QLineEdit::returnPressed, this, &AXIS::envoyerQuestionAssistant);
+    connect(ui->btnNouvelleDiscussion, &QPushButton::clicked, this, &AXIS::nouvelleConversationAssistant);
+
+    connect(assistant_, &AssistantAxis::reponseRecue, this, [this](const QString &texte) {
+        ajouterMessageAssistant(QStringLiteral("AXIS AI"), texte);
+    });
+    connect(assistant_, &AssistantAxis::erreurSurvenue, this, [this](const QString &message) {
+        ajouterMessageAssistant(QStringLiteral("Erreur"), message, true);
+    });
+    connect(assistant_, &AssistantAxis::occupationChangee, this, &AXIS::majEtatAssistant);
+
+    nouvelleConversationAssistant();
+}
+
+void AXIS::envoyerQuestionAssistant()
+{
+    const QString question = ui->editAssistant->text().trimmed();
+    if (question.isEmpty() || assistant_->occupe())
+        return;
+    ajouterMessageAssistant(QStringLiteral("Vous"), question);
+    ui->editAssistant->clear();
+    assistant_->demander(question);             // la réponse arrive plus tard par signal
+}
+
+void AXIS::nouvelleConversationAssistant()
+{
+    assistant_->effacerHistorique();
+    ui->textAssistant->clear();
+    ajouterMessageAssistant(QStringLiteral("AXIS AI"), QStringLiteral(
+                                                           "Bonjour ! Je peux analyser les interventions, indiquer les priorités et répondre à vos questions "
+                                                           "sur les incendies, les accidents, les inondations et les urgences."));
+    majEtatAssistant(false);
+}
+
+void AXIS::majEtatAssistant(bool occupe)
+{
+    ui->editAssistant->setEnabled(!occupe);
+    ui->btnEnvoyerAssistant->setEnabled(!occupe);
+    if (occupe)
+        ui->labelEtatAssistant->setText(QStringLiteral("Réflexion en cours…"));
+    else
+        ui->labelEtatAssistant->setText(AssistantAxis::cleDisponible() ? QString()
+                                                                       : QStringLiteral("Clé API absente"));
+}
+
+void AXIS::ajouterMessageAssistant(const QString &auteur, const QString &texte, bool erreur)
+{
+    // Le texte est échappé : ni la saisie ni la réponse de l'IA ne sont interprétées comme du HTML
+    QString contenu = texte.toHtmlEscaped();
+    contenu.replace(QLatin1Char('\n'), QStringLiteral("<br>"));
+    const QString couleur = erreur ? QStringLiteral("#FFB020")
+                            : auteur == QLatin1String("Vous") ? QStringLiteral("#B0B6BE")
+                                                              : QStringLiteral("#FF5A52");
+    ui->textAssistant->append(QStringLiteral("<p><b style=\"color:%1\">%2</b><br>%3</p>")
+                                  .arg(couleur, auteur, contenu));
+    ui->textAssistant->verticalScrollBar()->setValue(ui->textAssistant->verticalScrollBar()->maximum());
 }
 
 // ----- 6 : marqueurs de la carte -----
@@ -1011,74 +1081,6 @@ void AXIS::majCarteInterventions()
         carte_->ajusterVue();
         carteCadree_ = true;
     }
-}
-
-// ----- 5 : zones à risque (historique + météo) -----
-void AXIS::chargerMeteoInterventions()
-{
-    // Météo actuelle à la caserne (Open-Meteo, gratuit, sans clé). Rechargée au plus toutes les 10 minutes.
-    if (meteoHeure_.isValid() && meteoHeure_.secsTo(QDateTime::currentDateTime()) < 600)
-        return;
-    meteoHeure_ = QDateTime::currentDateTime();
-
-    QUrl url(QStringLiteral("https://api.open-meteo.com/v1/forecast"));
-    QUrlQuery q;
-    q.addQueryItem(QStringLiteral("latitude"), QString::number(Caserne::Lat, 'f', 4));
-    q.addQueryItem(QStringLiteral("longitude"), QString::number(Caserne::Lon, 'f', 4));
-    q.addQueryItem(QStringLiteral("current"), QStringLiteral("temperature_2m,precipitation,wind_speed_10m"));
-    q.addQueryItem(QStringLiteral("timezone"), QStringLiteral("auto"));
-    url.setQuery(q);
-
-    QNetworkRequest req(url);
-    req.setTransferTimeout(8000);
-    QNetworkReply *reponse = meteoReseau_->get(req);
-    connect(reponse, &QNetworkReply::finished, this, [this, reponse] {
-        reponse->deleteLater();
-        if (reponse->error() == QNetworkReply::NoError) {
-            meteoInterventions_ = Intervention::lireMeteoJson(reponse->readAll());
-        } else {
-            meteoInterventions_ = Intervention::Meteo();
-            meteoHeure_ = QDateTime();                  // on réessaiera à la prochaine ouverture
-        }
-        majZonesRisqueInterventions();
-    });
-}
-
-void AXIS::majZonesRisqueInterventions()
-{
-    const QVector<Intervention::ZoneRisque> zones =
-        Intervention::detecterZonesRisque(interventions_, meteoInterventions_, 5);
-
-    QString html;
-    html += meteoInterventions_.disponible
-                ? QStringLiteral("<p style='margin:0 0 6px 0; color:#AAB0B6; font-size:12px'>Météo actuelle : %1</p>")
-                      .arg(meteoInterventions_.resume.toHtmlEscaped())
-                : QStringLiteral("<p style='margin:0 0 6px 0; color:#AAB0B6; font-size:12px'>"
-                                 "Météo indisponible : analyse basée sur l'historique.</p>");
-    if (zones.isEmpty()) {
-        html += QStringLiteral("<p style='margin:0'>Aucune zone à risque détectée pour le moment.</p>");
-    } else {
-        for (const Intervention::ZoneRisque &z : zones) {
-            const QString couleur = couleurMarqueur(z.niveau).name();
-            html += QStringLiteral("<p style='margin:0 0 5px 0'><span style='color:%1'>&#9679;</span> <b>%2</b> "
-                                   "<span style='color:%1'>risque %3</span><br>"
-                                   "<span style='color:#AAB0B6; font-size:12px'>&nbsp;&nbsp;&nbsp;%4</span></p>")
-                        .arg(couleur, z.nom.toHtmlEscaped(), z.niveau.toLower(), z.facteurs.toHtmlEscaped());
-        }
-    }
-    labelZonesContenu_->setText(html);
-
-    QVector<CarteWidget::Zone> zonesCarte;
-    for (const Intervention::ZoneRisque &z : zones) {
-        CarteWidget::Zone c;
-        c.lat = z.lat;
-        c.lon = z.lon;
-        c.rayonM = 700.0;
-        c.couleur = couleurMarqueur(z.niveau);
-        c.nom = z.nom;
-        zonesCarte.push_back(c);
-    }
-    carte_->setZones(zonesCarte);
 }
 
 // ==========================================
@@ -2291,4 +2293,3 @@ void AXIS::exporterGardesPdf()
 
     QMessageBox::information(this, "Export PDF", "Fichier PDF créé avec succès :\n" + chemin);
 }
-
