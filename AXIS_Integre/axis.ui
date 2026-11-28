@@ -668,11 +668,6 @@
                            <string>Administrateur</string>
                           </property>
                          </item>
-                         <item>
-                          <property name="text">
-                           <string>Magasinier</string>
-                          </property>
-                         </item>
                         </widget>
                        </item>
                       </layout>
