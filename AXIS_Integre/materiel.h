@@ -72,4 +72,3 @@ class QWidget;
 bool dialogueMouvement(QWidget *parent, const Materiel &m);   // true si un mouvement a été enregistré
 void dialogueHistorique(QWidget *parent, const Materiel &m);  // historique d'un matériel
 void dialogueHistoriqueGlobal(QWidget *parent);               // historique de tous les mouvements
-

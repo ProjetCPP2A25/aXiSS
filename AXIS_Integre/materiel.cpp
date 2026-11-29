@@ -228,19 +228,10 @@ bool Materiel::enregistrerMouvement(int idMateriel, int idEmploye, const QString
         return false;
     }
 
-    // 2) Ligne d'historique (pas de SEQUENCE : on prend le prochain id libre, dans la même transaction)
-    QSqlQuery qid(Connexion::oracle());
-    if (!qid.exec("SELECT NVL(MAX(ID_MOUVEMENT), 0) + 1 FROM MOUVEMENT_STOCK") || !qid.next()) {
-        if (error) *error = qid.lastError().text();
-        db.rollback();
-        return false;
-    }
-    const int newId = qid.value(0).toInt();
-
+    // 2) Ligne d'historique dans UTILISATION_MATERIEL (la date = SYSDATE par défaut dans la table)
     QSqlQuery ins(Connexion::oracle());
-    ins.prepare("INSERT INTO MOUVEMENT_STOCK (ID_MOUVEMENT, ID_MATERIEL, ID_EMPLOYE, TYPE_MOUVEMENT, QUANTITE, MOTIF) "
-                "VALUES (?, ?, ?, ?, ?, ?)");
-    ins.addBindValue(newId);
+    ins.prepare("INSERT INTO UTILISATION_MATERIEL (ID_MATERIEL, ID_EMPLOYE, TYPE_MOUVEMENT, QUANTITE, MOTIF) "
+                "VALUES (?, ?, ?, ?, ?)");
     ins.addBindValue(idMateriel);
     ins.addBindValue(idEmploye);
     ins.addBindValue(type);
@@ -258,8 +249,8 @@ QList<Mouvement> Materiel::historique(int idMateriel)
 {
     QSqlQuery q(Connexion::oracle());
     q.prepare("SELECT M.DATE_MOUVEMENT, M.TYPE_MOUVEMENT, M.QUANTITE, M.MOTIF, E.PRENOM, E.NOM "
-              "FROM MOUVEMENT_STOCK M JOIN EMPLOYE E ON E.ID_EMPLOYE = M.ID_EMPLOYE "
-              "WHERE M.ID_MATERIEL = ? ORDER BY M.DATE_MOUVEMENT DESC, M.ID_MOUVEMENT DESC");
+              "FROM UTILISATION_MATERIEL M JOIN EMPLOYE E ON E.ID_EMPLOYE = M.ID_EMPLOYE "
+              "WHERE M.ID_MATERIEL = ? ORDER BY M.DATE_MOUVEMENT DESC");
     q.addBindValue(idMateriel);
     QList<Mouvement> list;
     if (q.exec())
@@ -280,13 +271,13 @@ QList<Mouvement> Materiel::historiqueGlobal(const QString &type, const QString &
     QSqlQuery q(Connexion::oracle());
     q.prepare("SELECT M.DATE_MOUVEMENT, M.TYPE_MOUVEMENT, M.QUANTITE, M.MOTIF, E.PRENOM, E.NOM, "
               "MAT.REFERENCE, MAT.DESIGNATION "
-              "FROM MOUVEMENT_STOCK M "
+              "FROM UTILISATION_MATERIEL M "
               "JOIN EMPLOYE E ON E.ID_EMPLOYE = M.ID_EMPLOYE "
               "JOIN MATERIEL MAT ON MAT.ID_MATERIEL = M.ID_MATERIEL "
               "WHERE (? = 'TOUS' OR M.TYPE_MOUVEMENT = ?) "
               "AND (UPPER(MAT.REFERENCE) LIKE UPPER(?) OR UPPER(MAT.DESIGNATION) LIKE UPPER(?) "
               "     OR UPPER(M.MOTIF) LIKE UPPER(?) OR UPPER(E.PRENOM || ' ' || E.NOM) LIKE UPPER(?)) "
-              "ORDER BY M.DATE_MOUVEMENT DESC, M.ID_MOUVEMENT DESC");
+              "ORDER BY M.DATE_MOUVEMENT DESC");
     q.addBindValue(type);
     q.addBindValue(type);
     const QString like = "%" + search + "%";
@@ -309,11 +300,14 @@ QList<Mouvement> Materiel::historiqueGlobal(const QString &type, const QString &
 
 QStringList Materiel::emailsMagasiniers()
 {
+    // Destinataires des alertes de stock : employés dont le POSTE est Magasinier ou Chef de caserne.
     QStringList list;
     QSqlQuery q(Connexion::oracle());
-    q.exec("SELECT DISTINCT TRIM(EMAIL) FROM EMPLOYE "
-           "WHERE UPPER(TRIM(GRADE)) = 'MAGASINIER' AND EMAIL IS NOT NULL");
-    while (q.next()) {
+    const bool ok = q.exec("SELECT DISTINCT TRIM(EMAIL) FROM EMPLOYE WHERE EMAIL IS NOT NULL "
+                           "AND UPPER(TRIM(POSTE)) IN ('MAGASINIER', 'CHEF DE CASERNE')");
+    if (!ok)
+        qWarning() << "Materiel::emailsMagasiniers :" << q.lastError().text();   // ex. colonne POSTE absente
+    while (ok && q.next()) {
         const QString e = q.value(0).toString().trimmed();
         if (e.contains('@')) list << e;
     }
@@ -324,7 +318,7 @@ QMap<int, double> Materiel::consommationParJour(int jours)
 {
     QMap<int, double> conso;
     QSqlQuery q(Connexion::oracle());
-    q.exec(QString("SELECT ID_MATERIEL, SUM(QUANTITE) FROM MOUVEMENT_STOCK "
+    q.exec(QString("SELECT ID_MATERIEL, SUM(QUANTITE) FROM UTILISATION_MATERIEL "
                    "WHERE TYPE_MOUVEMENT = 'SORTIE' AND DATE_MOUVEMENT >= SYSDATE - %1 "
                    "GROUP BY ID_MATERIEL").arg(jours));
     while (q.next())
@@ -490,7 +484,8 @@ void dialogueHistoriqueGlobal(QWidget *parent)
         }
         auto esc = [](QString s) { s.replace('"', "\"\""); return "\"" + s + "\""; };
         QString out = "Date;Référence;Désignation;Type;Quantité;Motif;Employé\r\n";
-        for (const Mouvement &mv : current)
+        const QList<Mouvement> &lignes = current;   // référence const : évite le détachement du QList
+        for (const Mouvement &mv : lignes)
             out += QStringList{mv.date.toString("dd/MM/yyyy HH:mm"), esc(mv.reference), esc(mv.designation),
                                mv.type == "ENTREE" ? "Entrée" : "Sortie", QString::number(mv.quantite),
                                esc(mv.motif), esc(mv.employe)}.join(';') + "\r\n";
