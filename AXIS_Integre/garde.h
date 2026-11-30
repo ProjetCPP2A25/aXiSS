@@ -32,6 +32,9 @@ public:
     bool modifier_garde(QString *err);
     static bool supprimer(const QString &id);
     static bool supprimer_garde(const QString &id, QString *err);
+    static bool supprimerAvecInterventions(const QString &id, QString *err = nullptr);
+    static bool archiver_garde(const QString &id, QString *err = nullptr);
+    static bool verifierDependances(const QString &id, int &nbInterventions, int &nbAffectations, QString *err = nullptr);
 
     // Consultation & Recherche
     static Garde trouver(const QString &id);

@@ -17,7 +17,10 @@ SOURCES += \
     entretien.cpp \
     entretiendialog.cpp \
     charts.cpp \
-    garde.cpp
+    garde.cpp \
+    affecte.cpp \
+    agentgardeia.cpp \
+    dialoggardeia.cpp
 
 HEADERS += \
     axis.h \
@@ -29,7 +32,10 @@ HEADERS += \
     entretien.h \
     entretiendialog.h \
     charts.h \
-    garde.h
+    garde.h \
+    affecte.h \
+    agentgardeia.h \
+    dialoggardeia.h
 
 FORMS += \
     axis.ui

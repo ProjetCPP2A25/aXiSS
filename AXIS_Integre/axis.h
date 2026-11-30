@@ -164,6 +164,7 @@ private:
     void afficherGarde(const QString &id);
     void supprimerGarde(const QString &id);
     void exporterGardesPdf();
+    void genererGardeAvecIA();
 
     // ==========================================
     // SLOTS GENERAUX

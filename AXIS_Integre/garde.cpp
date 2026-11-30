@@ -49,8 +49,15 @@ static Garde depuis(const QSqlQuery &q)
         g.date = d.toDate();
     else if (d.typeId() == QMetaType::QDateTime)
         g.date = d.toDateTime().date();
-    else
-        g.date = QDate::fromString(d.toString(), "yyyy-MM-dd");
+    else {
+        g.date = d.toDate();
+        if (!g.date.isValid())
+            g.date = QDate::fromString(d.toString().left(10), Qt::ISODate);
+        if (!g.date.isValid())
+            g.date = QDate::fromString(d.toString(), "dd/MM/yyyy");
+        if (!g.date.isValid())
+            g.date = QDate::fromString(d.toString(), "yyyy-MM-dd");
+    }
 
     g.type = q.value(2).toString();
     g.heureDebut = q.value(3).toString();
@@ -163,52 +170,70 @@ bool Garde::ajouter_garde(QString *err)
 // ------------------------------------------------------------------ UPDATE
 bool Garde::modifier() const
 {
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+
+    QString hD = heureDebut.trimmed();
+    if (hD.length() > 5) hD = hD.left(5);
+    QString hF = heureFin.trimmed();
+    if (hF.length() > 5) hF = hF.left(5);
+
     QString err;
-    if (!horairesValides(date, type, heureDebut, heureFin, &err)) {
+    if (!horairesValides(date, type, hD, hF, &err)) {
         s_erreur = err;
         return false;
     }
 
+    const QDate dt = date.isValid() ? date : QDate::currentDate();
+
     QSqlQuery q(Connexion::oracle());
     q.prepare("UPDATE GARDE SET "
-              "DATE_GARDE=?, TYPE=?, HEURE_DEBUT=?, HEURE_FIN=?, "
+              "DATE_GARDE=TO_DATE(?, 'YYYY-MM-DD'), TYPE=?, HEURE_DEBUT=?, HEURE_FIN=?, "
               "EFFECTIF=?, STATUT=? "
               "WHERE ID_GARDE=?");
 
-    q.addBindValue(date.isValid() ? date : QDate::currentDate());
+    q.addBindValue(dt.toString("yyyy-MM-dd"));
     q.addBindValue(type);
-    q.addBindValue(heureDebut);
-    q.addBindValue(heureFin);
+    q.addBindValue(hD);
+    q.addBindValue(hF);
     q.addBindValue(effectif);
     q.addBindValue(statut);
-    q.addBindValue(id.toInt());
+    q.addBindValue(cleanId.toInt());
 
     return lancer(q) && q.numRowsAffected() > 0;
 }
 
 bool Garde::modifier_garde(QString *err)
 {
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+
+    QString hD = heureDebut.trimmed();
+    if (hD.length() > 5) hD = hD.left(5);
+    QString hF = heureFin.trimmed();
+    if (hF.length() > 5) hF = hF.left(5);
+
     QString errHoraires;
-    if (!horairesValides(date, type, heureDebut, heureFin, &errHoraires)) {
+    if (!horairesValides(date, type, hD, hF, &errHoraires)) {
         s_erreur = errHoraires;
         if (err) *err = errHoraires;
         return false;
     }
 
-    QString cleanId = id;
-    cleanId.remove('#');
-    cleanId = cleanId.trimmed();
+    const QDate dt = date.isValid() ? date : QDate::currentDate();
 
     QSqlQuery q(Connexion::oracle());
     q.prepare("UPDATE GARDE SET "
-              "DATE_GARDE=?, TYPE=?, HEURE_DEBUT=?, HEURE_FIN=?, "
+              "DATE_GARDE=TO_DATE(?, 'YYYY-MM-DD'), TYPE=?, HEURE_DEBUT=?, HEURE_FIN=?, "
               "EFFECTIF=?, STATUT=? "
               "WHERE ID_GARDE=?");
 
-    q.addBindValue(date.isValid() ? date : QDate::currentDate());
+    q.addBindValue(dt.toString("yyyy-MM-dd"));
     q.addBindValue(type);
-    q.addBindValue(heureDebut);
-    q.addBindValue(heureFin);
+    q.addBindValue(hD);
+    q.addBindValue(hF);
     q.addBindValue(effectif);
     q.addBindValue(statut);
     q.addBindValue(cleanId.toInt());
@@ -220,25 +245,108 @@ bool Garde::modifier_garde(QString *err)
     return true;
 }
 
-// ------------------------------------------------------------------ DELETE
-bool Garde::supprimer(const QString &id)
+// ------------------------------------------------------------------ DELETE & ARCHIVE
+bool Garde::verifierDependances(const QString &id, int &nbInterventions, int &nbAffectations, QString *err)
+{
+    nbInterventions = 0;
+    nbAffectations = 0;
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+    int numId = cleanId.toInt();
+
+    // Vérifier les interventions rattachées à cette garde
+    QSqlQuery qInt(Connexion::oracle());
+    qInt.prepare("SELECT COUNT(*) FROM INTERVENTION WHERE ID_GARDE = ?");
+    qInt.addBindValue(numId);
+    if (qInt.exec() && qInt.next()) {
+        nbInterventions = qInt.value(0).toInt();
+    } else if (err && qInt.lastError().isValid()) {
+        *err = qInt.lastError().text();
+    }
+
+    // Vérifier les affectations d'employés à cette garde
+    QSqlQuery qAff(Connexion::oracle());
+    qAff.prepare("SELECT COUNT(*) FROM AFFECTE WHERE ID_GARDE = ?");
+    qAff.addBindValue(numId);
+    if (qAff.exec() && qAff.next()) {
+        nbAffectations = qAff.value(0).toInt();
+    } else if (err && qAff.lastError().isValid()) {
+        *err = qAff.lastError().text();
+    }
+
+    return true;
+}
+
+bool Garde::archiver_garde(const QString &id, QString *err)
 {
     QString cleanId = id;
     cleanId.remove('#');
     cleanId = cleanId.trimmed();
     int numId = cleanId.toInt();
 
-    // Supprime d'abord les liaisons associées dans la table AFFECTE si existantes
+    QSqlQuery q(Connexion::oracle());
+    q.prepare("UPDATE GARDE SET STATUT = 'Archivée' WHERE ID_GARDE = ?");
+    q.addBindValue(numId);
+    if (!q.exec()) {
+        const QString errTxt = q.lastError().text();
+        // Si la contrainte CHECK n'accepte pas 'Archivée', repli transparent sur 'Annulée'
+        if (errTxt.contains("ORA-02290")) {
+            QSqlQuery qFallback(Connexion::oracle());
+            qFallback.prepare("UPDATE GARDE SET STATUT = 'Annulée' WHERE ID_GARDE = ?");
+            qFallback.addBindValue(numId);
+            if (!lancer(qFallback)) {
+                if (err) *err = s_erreur;
+                return false;
+            }
+            return true;
+        }
+        s_erreur = messageSql(q);
+        if (err) *err = s_erreur;
+        return false;
+    }
+    return true;
+}
+
+bool Garde::supprimerAvecInterventions(const QString &id, QString *err)
+{
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+    int numId = cleanId.toInt();
+
+    // 1) Supprimer les liaisons dans AFFECTE
     QSqlQuery qAff(Connexion::oracle());
-    qAff.prepare("DELETE FROM AFFECTE WHERE ID_GARDE=?");
+    qAff.prepare("DELETE FROM AFFECTE WHERE ID_GARDE = ?");
     qAff.addBindValue(numId);
     qAff.exec();
 
-    QSqlQuery q(Connexion::oracle());
-    q.prepare("DELETE FROM GARDE WHERE ID_GARDE=?");
-    q.addBindValue(numId);
+    // 2) Supprimer les interventions liées
+    QSqlQuery qInt(Connexion::oracle());
+    qInt.prepare("DELETE FROM INTERVENTION WHERE ID_GARDE = ?");
+    qInt.addBindValue(numId);
+    if (!qInt.exec()) {
+        s_erreur = "Impossible de supprimer les interventions liées :\n" + qInt.lastError().text();
+        if (err) *err = s_erreur;
+        return false;
+    }
 
-    return lancer(q);
+    // 3) Supprimer la garde
+    QSqlQuery qGrd(Connexion::oracle());
+    qGrd.prepare("DELETE FROM GARDE WHERE ID_GARDE = ?");
+    qGrd.addBindValue(numId);
+    if (!lancer(qGrd)) {
+        if (err) *err = s_erreur;
+        return false;
+    }
+
+    return true;
+}
+
+bool Garde::supprimer(const QString &id)
+{
+    QString err;
+    return supprimer_garde(id, &err);
 }
 
 bool Garde::supprimer_garde(const QString &id, QString *err)
@@ -248,14 +356,36 @@ bool Garde::supprimer_garde(const QString &id, QString *err)
     cleanId = cleanId.trimmed();
     int numId = cleanId.toInt();
 
-    // Supprime d'abord les liaisons associées dans la table AFFECTE si existantes
-    QSqlQuery qAff(Connexion::oracle());
-    qAff.prepare("DELETE FROM AFFECTE WHERE ID_GARDE=?");
-    qAff.addBindValue(numId);
-    qAff.exec();
+    int nbInterventions = 0;
+    int nbAffectations = 0;
+    verifierDependances(cleanId, nbInterventions, nbAffectations);
+
+    // Si des interventions historiques sont rattachées, interdire la suppression pour préserver l'historique
+    if (nbInterventions > 0) {
+        const QString msg = QStringLiteral(
+            "Cette garde est liée à %1 intervention(s) historique(s). "
+            "Pour préserver le registre opérationnel, elle ne peut pas être supprimée définitivement. "
+            "Veuillez l'archiver.")
+            .arg(nbInterventions);
+        s_erreur = msg;
+        if (err) *err = msg;
+        return false;
+    }
+
+    // Si des affectations d'employés existent sans intervention, libérer proprement les affectations
+    if (nbAffectations > 0) {
+        QSqlQuery qAff(Connexion::oracle());
+        qAff.prepare("DELETE FROM AFFECTE WHERE ID_GARDE = ?");
+        qAff.addBindValue(numId);
+        if (!qAff.exec()) {
+            s_erreur = qAff.lastError().text();
+            if (err) *err = s_erreur;
+            return false;
+        }
+    }
 
     QSqlQuery q(Connexion::oracle());
-    q.prepare("DELETE FROM GARDE WHERE ID_GARDE=?");
+    q.prepare("DELETE FROM GARDE WHERE ID_GARDE = ?");
     q.addBindValue(numId);
 
     if (!lancer(q)) {
@@ -271,13 +401,21 @@ Garde Garde::trouver(const QString &id)
     QString cleanId = id;
     cleanId.remove('#');
     cleanId = cleanId.trimmed();
+    int numId = cleanId.toInt();
 
     QSqlQuery q(Connexion::oracle());
-    q.prepare(QString("SELECT %1 FROM GARDE WHERE ID_GARDE=?").arg(kColsGarde));
-    q.addBindValue(cleanId.toInt());
+    q.prepare("SELECT ID_GARDE, TO_CHAR(DATE_GARDE, 'YYYY-MM-DD'), TYPE, HEURE_DEBUT, HEURE_FIN, EFFECTIF, STATUT "
+              "FROM GARDE WHERE ID_GARDE = ?");
+    q.addBindValue(numId);
     if (q.exec() && q.next()) {
         return depuis(q);
     }
+
+    // Repli requête directe sans bind si nécessaire
+    if (numId > 0 && q.exec(QString("SELECT ID_GARDE, TO_CHAR(DATE_GARDE, 'YYYY-MM-DD'), TYPE, HEURE_DEBUT, HEURE_FIN, EFFECTIF, STATUT FROM GARDE WHERE ID_GARDE = %1").arg(numId)) && q.next()) {
+        return depuis(q);
+    }
+
     return Garde();
 }
 
@@ -326,7 +464,7 @@ bool Garde::typeValide(const QString &type)
 
 bool Garde::heureValide(const QString &heure)
 {
-    static const QRegularExpression re(R"(^([01]?[0-9]|2[0-3]):[0-5][0-9]$)");
+    static const QRegularExpression re(R"(^([01]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$)");
     return re.match(heure.trimmed()).hasMatch();
 }
 
@@ -343,9 +481,14 @@ bool Garde::horairesValides(const QDate &dateGarde, const QString &type,
         return false;
     }
 
+    QString hD = heureDebut.trimmed();
+    if (hD.length() > 5) hD = hD.left(5);
+    QString hF = heureFin.trimmed();
+    if (hF.length() > 5) hF = hF.left(5);
+
     const QDate dtBase = dateGarde.isValid() ? dateGarde : QDate::currentDate();
-    const QTime tDebut = QTime::fromString(heureDebut.trimmed(), "HH:mm");
-    const QTime tFin = QTime::fromString(heureFin.trimmed(), "HH:mm");
+    const QTime tDebut = QTime::fromString(hD, "HH:mm");
+    const QTime tFin = QTime::fromString(hF, "HH:mm");
 
     if (!tDebut.isValid() || !tFin.isValid()) {
         if (messageErreur) *messageErreur = QStringLiteral("Heures spécifiées invalides.");
