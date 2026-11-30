@@ -4,8 +4,8 @@
 #include <QVariant>
 
 // ====== ORACLE ======
-static const QString ORACLE_NOM          = "axis";              // nom interne de la connexion Qt
-static const QString ORACLE_DSN = "AXIS_ORACLE";               // source ODBC (Administrateur ODBC 64 bits)
+static const QString ORACLE_NOM          = "AXIS_COMMUN";              // nom interne de la connexion Qt
+static const QString ORACLE_DSN          = "AXIS_COMMUN";              // source ODBC (Administrateur ODBC 64 bits)
 static const QString ORACLE_UTILISATEUR  = "AXIS_COMMUN";                // utilisateur Oracle (connexion SQL Developer « axis »)
 static const QString ORACLE_MOT_DE_PASSE = "1234";  // ne jamais pousser le vrai mot de passe sur GitHub
 // ====================
