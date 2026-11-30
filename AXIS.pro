@@ -42,4 +42,5 @@ DISTFILES += \
     sql/oracle_employe.sql \
     sql/oracle_login.sql \
     sql/oracle_vehicule.sql \
-    sql/oracle_vehicule_exemples.sql
+    sql/oracle_vehicule_exemples.sql \
+    sql/utilisation_materiel.sql
