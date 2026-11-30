@@ -1,6 +1,7 @@
 #include "axis.h"
 #include "ui_axis.h"
 #include "garde.h"
+#include "dialoggardeia.h"
 
 #include <QtWidgets>
 #include <QDesktopServices>
@@ -1998,13 +1999,32 @@ void AXIS::initialiserModuleGardes()
     ui->tableGrd->setColumnWidth(3, 125);  // Horaires
     ui->tableGrd->setColumnWidth(4, 90);   // Effectif
     ui->tableGrd->setColumnWidth(5, 110);  // Statut
-    ui->tableGrd->setColumnWidth(6, 115);  // Actions
+    ui->tableGrd->setColumnWidth(6, 185);  // Actions (Voir, Modifier, Supprimer)
     ui->tableGrd->verticalHeader()->hide();
     ui->tableGrd->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    // Option "Archivée" dans les statuts si non présente
+    if (ui->cbStatutGrd->findText("Archivée") == -1)
+        ui->cbStatutGrd->addItem("Archivée");
+    if (ui->cbFilterStatutGrd->findText("Archivée") == -1)
+        ui->cbFilterStatutGrd->addItem("Archivée");
+
+    // Double-clic sur une ligne du tableau pour charger directement en modification
+    connect(ui->tableGrd, &QTableWidget::cellDoubleClicked, this, [this](int row, int /*col*/) {
+        if (row >= 0 && row < ui->tableGrd->rowCount()) {
+            auto *it = ui->tableGrd->item(row, 0);
+            if (it) {
+                QString id = it->text();
+                id.remove('#');
+                chargerGarde(id.trimmed());
+            }
+        }
+    });
 
     // Boutons et filtres
     connect(ui->btnAddGrd, &QPushButton::clicked, this, &AXIS::enregistrerGarde);
     connect(ui->btnClearGrd, &QPushButton::clicked, this, &AXIS::viderFormulaireGarde);
+    connect(ui->btnGenererGardeIA, &QPushButton::clicked, this, &AXIS::genererGardeAvecIA);
     connect(ui->btnExportPdfGrd, &QPushButton::clicked, this, &AXIS::exporterGardesPdf);
     connect(ui->leSearchGrd, &QLineEdit::textChanged, this, &AXIS::rafraichirListeGardes);
     connect(ui->cbFilterTypeGrd, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -2036,7 +2056,12 @@ void AXIS::viderFormulaireGarde()
 void AXIS::enregistrerGarde()
 {
     QStringList errors;
-    const QString id = gardeEnEdition_.isEmpty() ? Garde::prochainId() : gardeEnEdition_;
+    QString id = gardeEnEdition_;
+    if (id.isEmpty()) {
+        id = ui->leIdGrd->text().trimmed();
+        id.remove('#');
+        if (id.isEmpty()) id = Garde::prochainId();
+    }
     const QDate dt = ui->deDateGrd->date();
     const QString type = ui->cbTypeGrd->currentText();
     const QString hDeb = ui->leDebutGrd->text().trimmed();
@@ -2044,10 +2069,9 @@ void AXIS::enregistrerGarde()
     const int effectif = ui->spnEffectifGrd->value();
     const QString statut = ui->cbStatutGrd->currentText();
 
-    if (!Garde::heureValide(hDeb))
-        errors << "L'heure de début doit être au format valide HH:mm (ex: 07:00).";
-    if (!Garde::heureValide(hFin))
-        errors << "L'heure de fin doit être au format valide HH:mm (ex: 19:00).";
+    QString errHoraires;
+    if (!Garde::horairesValides(dt, type, hDeb, hFin, &errHoraires))
+        errors << errHoraires;
     if (!Garde::effectifValide(effectif))
         errors << "L'effectif doit être compris entre 1 et 50 sapeurs-pompiers.";
 
@@ -2075,25 +2099,55 @@ void AXIS::enregistrerGarde()
 
 void AXIS::chargerGarde(const QString &id)
 {
-    const Garde g = Garde::trouver(id);
-    if (g.id.isEmpty()) return;
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+
+    Garde g = Garde::trouver(cleanId);
+    if (g.id.isEmpty()) {
+        const QVector<Garde> all = Garde::lister();
+        for (const Garde &item : all) {
+            if (item.id.trimmed() == cleanId) {
+                g = item;
+                break;
+            }
+        }
+    }
+    if (g.id.isEmpty()) {
+        QMessageBox::warning(this, "Introuvable", QString("Impossible de charger la garde #%1.").arg(cleanId));
+        return;
+    }
 
     gardeEnEdition_ = g.id;
     ui->leIdGrd->setText(g.id);
-    ui->deDateGrd->setDate(g.date);
-    ui->cbTypeGrd->setCurrentIndex(qMax(0, ui->cbTypeGrd->findText(g.type)));
+    ui->deDateGrd->setDate(g.date.isValid() ? g.date : QDate::currentDate());
+
+    ui->cbTypeGrd->blockSignals(true);
+    int typeIdx = ui->cbTypeGrd->findText(g.type);
+    if (typeIdx >= 0) ui->cbTypeGrd->setCurrentIndex(typeIdx);
+    ui->cbTypeGrd->blockSignals(false);
+
     ui->leDebutGrd->setText(g.heureDebut);
     ui->leFinGrd->setText(g.heureFin);
     ui->spnEffectifGrd->setValue(g.effectif);
-    ui->cbStatutGrd->setCurrentIndex(qMax(0, ui->cbStatutGrd->findText(g.statut)));
 
-    ui->formTitleGrd->setText(QString("Modifier garde #%1").arg(g.id));
+    ui->cbStatutGrd->blockSignals(true);
+    int stIdx = ui->cbStatutGrd->findText(g.statut);
+    if (stIdx >= 0) ui->cbStatutGrd->setCurrentIndex(stIdx);
+    ui->cbStatutGrd->blockSignals(false);
+
+    ui->formTitleGrd->setText(QString("Modifier la garde #%1").arg(g.id));
     ui->btnAddGrd->setText("Mettre à jour");
+    ui->scrollGarde->ensureWidgetVisible(ui->btnAddGrd);
 }
 
 void AXIS::afficherGarde(const QString &id)
 {
-    const Garde g = Garde::trouver(id);
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+
+    const Garde g = Garde::trouver(cleanId);
     if (g.id.isEmpty()) return;
 
     QMessageBox::information(
@@ -2110,19 +2164,113 @@ void AXIS::afficherGarde(const QString &id)
 
 void AXIS::supprimerGarde(const QString &id)
 {
-    if (QMessageBox::question(this, "Confirmation",
-                              QString("Voulez-vous vraiment supprimer la garde #%1 ?").arg(id),
-                              QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
-        return;
+    QString cleanId = id;
+    cleanId.remove('#');
+    cleanId = cleanId.trimmed();
+
+    int nbInterventions = 0;
+    int nbAffectations = 0;
+    QString errDep;
+    Garde::verifierDependances(cleanId, nbInterventions, nbAffectations, &errDep);
+
+    if (nbInterventions > 0) {
+        // Bloqué par interventions historiques : proposer l'archivage OU la suppression avec ses interventions
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle("Suppression impossible - Historique lié");
+        msgBox.setIcon(QMessageBox::Warning);
+        msgBox.setText(QString("<b>La garde #%1 est rattachée à %2 intervention(s) d'urgence</b>").arg(cleanId).arg(nbInterventions));
+        msgBox.setInformativeText(
+            QString("Pour préserver l'intégrité de la base de données Oracle, cette garde ne peut pas être effacée seule tant que des interventions y font référence.<br><br>"
+                    "Que souhaitez-vous faire ?<br>"
+                    "• <b>Archiver :</b> conserve l'historique et passe la garde en statut « Archivée ».<br>"
+                    "• <b>Supprimer tout :</b> supprime également les %1 intervention(s) liée(s) pour permettre l'effacement complet.").arg(nbInterventions));
+        QPushButton *btnArchiver = msgBox.addButton("Archiver la garde", QMessageBox::AcceptRole);
+        QPushButton *btnForceDel = msgBox.addButton("Supprimer avec ses interventions", QMessageBox::DestructiveRole);
+        msgBox.addButton("Annuler", QMessageBox::RejectRole);
+        msgBox.setDefaultButton(btnArchiver);
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == btnArchiver) {
+            QString errArch;
+            if (Garde::archiver_garde(cleanId, &errArch)) {
+                QMessageBox::information(this, "Garde archivée",
+                                         QString("La garde #%1 a été archivée avec succès.").arg(cleanId));
+                if (gardeEnEdition_ == cleanId) viderFormulaireGarde();
+                rafraichirListeGardes();
+                rafraichirStatsGardes();
+            } else {
+                QMessageBox::critical(this, "Erreur",
+                                      QString("Impossible d'archiver la garde :\n%1").arg(errArch));
+            }
+            return;
+        } else if (msgBox.clickedButton() == btnForceDel) {
+            if (QMessageBox::warning(this, "Confirmation suppression définitive",
+                                     QString("Êtes-vous sûr de vouloir supprimer définitivement les %1 intervention(s) liée(s) et la garde #%2 ?")
+                                     .arg(nbInterventions).arg(cleanId),
+                                     QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
+                return;
+            }
+
+            QString errDel;
+            if (Garde::supprimerAvecInterventions(cleanId, &errDel)) {
+                QMessageBox::information(this, "Suppression réussie",
+                                         QString("La garde #%1 et ses interventions ont été supprimées.").arg(cleanId));
+                if (gardeEnEdition_ == cleanId) viderFormulaireGarde();
+                rafraichirListeGardes();
+                rafraichirStatsGardes();
+            } else {
+                QMessageBox::critical(this, "Erreur",
+                                      QString("Impossible de supprimer la garde :\n%1").arg(errDel));
+            }
+            return;
+        } else {
+            return;
+        }
+    }
+
+    if (nbAffectations > 0) {
+        // Seulement des affectations, pas d'interventions
+        QMessageBox msgBox(this);
+        msgBox.setWindowTitle("Confirmation de suppression");
+        msgBox.setIcon(QMessageBox::Question);
+        msgBox.setText(QString("La garde #%1 compte %2 employé(s) affecté(s).").arg(cleanId).arg(nbAffectations));
+        msgBox.setInformativeText("Voulez-vous supprimer cette garde (les affectations seront libérées) ou l'archiver ?");
+        QPushButton *btnSuppr = msgBox.addButton("Supprimer définitivement", QMessageBox::DestructiveRole);
+        QPushButton *btnArchiver = msgBox.addButton("Archiver", QMessageBox::AcceptRole);
+        msgBox.addButton("Annuler", QMessageBox::RejectRole);
+        msgBox.exec();
+
+        if (msgBox.clickedButton() == btnArchiver) {
+            QString errArch;
+            if (Garde::archiver_garde(cleanId, &errArch)) {
+                QMessageBox::information(this, "Garde archivée",
+                                         QString("La garde #%1 a été archivée avec succès.").arg(cleanId));
+                if (gardeEnEdition_ == cleanId) viderFormulaireGarde();
+                rafraichirListeGardes();
+                rafraichirStatsGardes();
+            } else {
+                QMessageBox::critical(this, "Erreur", QString("Impossible d'archiver la garde :\n%1").arg(errArch));
+            }
+            return;
+        } else if (msgBox.clickedButton() != btnSuppr) {
+            return;
+        }
+    } else {
+        // Aucune dépendance
+        if (QMessageBox::question(this, "Confirmation",
+                                  QString("Voulez-vous vraiment supprimer la garde #%1 ?").arg(cleanId),
+                                  QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
+            return;
+        }
     }
 
     QString err;
-    if (!Garde::supprimer_garde(id, &err)) {
+    if (!Garde::supprimer_garde(cleanId, &err)) {
         QMessageBox::critical(this, "Erreur", QString("Impossible de supprimer la garde :\n%1").arg(err));
         return;
     }
 
-    if (gardeEnEdition_ == id) viderFormulaireGarde();
+    if (gardeEnEdition_ == cleanId) viderFormulaireGarde();
     rafraichirListeGardes();
     rafraichirStatsGardes();
     QMessageBox::information(this, "Supprimé", "La garde a été supprimée avec succès.");
@@ -2189,6 +2337,7 @@ void AXIS::rafraichirListeGardes()
         else if (g.statut.contains("planifi", Qt::CaseInsensitive)) { bg = "#854d0e"; fg = "#fef9c3"; }
         else if (g.statut.contains("termin", Qt::CaseInsensitive)) { bg = "#1e293b"; fg = "#94a3b8"; }
         else if (g.statut.contains("annul", Qt::CaseInsensitive)) { bg = "#991b1b"; fg = "#fee2e2"; }
+        else if (g.statut.contains("archiv", Qt::CaseInsensitive)) { bg = "#3f3f46"; fg = "#d4d4d8"; }
 
         auto *pill = new QLabel(g.statut);
         pill->setAlignment(Qt::AlignCenter);
@@ -2204,26 +2353,25 @@ void AXIS::rafraichirListeGardes()
         cell->setObjectName("cellGrd");
         cell->setAttribute(Qt::WA_StyledBackground, true);
         auto *cl = new QHBoxLayout(cell);
-        cl->setContentsMargins(4, 0, 0, 0);
-        cl->setSpacing(2);
+        cl->setContentsMargins(2, 0, 2, 0);
+        cl->setSpacing(4);
         const QString gid = g.id;
 
-        const struct { const char *emoji, *tip; int kind; } actions[] = {
-            {"👁️", "Afficher", 0}, {"✏️", "Modifier", 1}, {"🗑️", "Supprimer", 2}
+        auto mkBtn = [&](const QString &label, const QString &borderCol, const QString &hoverBg, std::function<void()> fn) {
+            auto *b = new QPushButton(label);
+            b->setCursor(Qt::PointingHandCursor);
+            b->setStyleSheet(QString(
+                "QPushButton { background: rgba(255,255,255,0.06); border: 1px solid %1; "
+                "color: #e5e7eb; border-radius: 4px; padding: 2px 7px; font-size: 11px; font-weight: 500; } "
+                "QPushButton:hover { background: %2; color: #ffffff; border-color: %2; }")
+                .arg(borderCol, hoverBg));
+            connect(b, &QPushButton::clicked, this, fn);
+            cl->addWidget(b);
         };
-        for (const auto &a : actions) {
-            auto *btn = new QToolButton;
-            btn->setText(QString::fromUtf8(a.emoji));
-            btn->setToolTip(QString::fromUtf8(a.tip));
-            btn->setCursor(Qt::PointingHandCursor);
-            const int kind = a.kind;
-            connect(btn, &QToolButton::clicked, this, [this, gid, kind] {
-                if (kind == 0) afficherGarde(gid);
-                else if (kind == 1) chargerGarde(gid);
-                else supprimerGarde(gid);
-            });
-            cl->addWidget(btn);
-        }
+
+        mkBtn("Voir", "#475569", "#3b82f6", [this, gid] { afficherGarde(gid); });
+        mkBtn("Modifier", "#475569", "#d97706", [this, gid] { chargerGarde(gid); });
+        mkBtn("Supprimer", "#475569", "#dc2626", [this, gid] { supprimerGarde(gid); });
         cl->addStretch();
         t->setCellWidget(r, 6, cell);
         t->setRowHeight(r, kRowH);
@@ -2282,5 +2430,19 @@ void AXIS::exporterGardesPdf()
     doc.print(&pdf);
 
     QMessageBox::information(this, "Export PDF", "Fichier PDF créé avec succès :\n" + chemin);
+}
+
+void AXIS::genererGardeAvecIA()
+{
+    DialogGardeIA dlg(this);
+    dlg.executerAnalyse();
+    if (dlg.exec() == QDialog::Accepted) {
+        rafraichirListeGardes();
+        rafraichirStatsGardes();
+        const QString id = dlg.idGardeCreee();
+        if (!id.isEmpty()) {
+            chargerGarde(id);
+        }
+    }
 }
 

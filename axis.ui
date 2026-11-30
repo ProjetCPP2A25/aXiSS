@@ -3865,9 +3865,19 @@ QToolButton:hover { background: #2a2e34; }
                </spacer>
               </item>
               <item>
+               <widget class="QPushButton" name="btnGenererGardeIA">
+                <property name="text">
+                 <string>Générer une garde avec IA</string>
+                </property>
+                <property name="cursor">
+                 <cursorShape>PointingHandCursor</cursorShape>
+                </property>
+               </widget>
+              </item>
+              <item>
                <widget class="QPushButton" name="btnExportPdfGrd">
                 <property name="text">
-                 <string>📄 Exporter planning PDF</string>
+                 <string>Exporter planning PDF</string>
                 </property>
                 <property name="cursor">
                  <cursorShape>PointingHandCursor</cursorShape>
