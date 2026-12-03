@@ -1,66 +1,48 @@
-QT += core gui widgets network sql
+QT += core gui widgets sql network serialport
 CONFIG += c++17
 
 TARGET = AXIS
 TEMPLATE = app
 
+# Une seule interface : axis.ui (Employés, Interventions, Véhicules, Matériels).
+# Widgets personnalisés utilisés par axis.ui : BarChartWidget et DonutWidget (charts.h).
 SOURCES += \
-    helpers.cpp \
-    intervention.cpp \
-    interventiondialogs.cpp \
-    interventionform.cpp \
-    interventionpage.cpp \
-    interventiontable.cpp \
-    mapview.cpp \
-    materielpage.cpp \
-    charts.cpp \
-    database.cpp \
     main.cpp \
     axis.cpp \
     connexion.cpp \
     employe.cpp \
-    conge.cpp \
-    riskzones.cpp \
-    sidebar.cpp \
-    smtp.cpp \
-    statspanel.cpp \
+    intervention.cpp \
+    materiel.cpp \
     vehicule.cpp \
-    vehiculedonut.cpp \
-    vehiculepage.cpp
+    entretien.cpp \
+    entretiendialog.cpp \
+    charts.cpp \
+    garde.cpp \
+    arduino.cpp
 
 HEADERS += \
-    helpers.h \
-    xlsxwriter.h \
-    intervention.h \
-    interventiondialogs.h \
-    interventionform.h \
-    interventionpage.h \
-    interventiontable.h \
-    mapview.h \
-    materielpage.h \
     axis.h \
-    charts.h \
     connexion.h \
-    database.h \
     employe.h \
-    conge.h \
-    riskzones.h \
-    sidebar.h \
-    smtp.h \
-    statspanel.h \
-    style.h \
+    intervention.h \
+    materiel.h \
     vehicule.h \
-    vehiculedonut.h \
-    vehiculepage.h
+    entretien.h \
+    entretiendialog.h \
+    charts.h \
+    garde.h \
+    arduino.h
 
 FORMS += \
-    axis.ui \
-    interventionpage.ui \
-    materielpage.ui \
-    vehiculepage.ui
+    axis.ui
 
 RESOURCES += \
     ressources.qrc
 
 DISTFILES += \
-    style.qss
+    style.qss \
+    sql/oracle_employe.sql \
+    sql/oracle_login.sql \
+    sql/oracle_vehicule.sql \
+    sql/oracle_vehicule_exemples.sql \
+    sql/utilisation_materiel.sql
